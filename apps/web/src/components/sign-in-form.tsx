@@ -7,6 +7,14 @@ import { Button } from "./ui/button";
 import { Input } from "./ui/input";
 import { Label } from "./ui/label";
 import { useRouter } from "next/navigation";
+import {
+	Card,
+	CardContent,
+	CardDescription,
+	CardHeader,
+	CardTitle,
+} from "@/components/ui/card";
+import { Field, FieldDescription, FieldGroup } from "@/components/ui/field";
 
 export default function SignInForm({
 	onSwitchToSignUp,
@@ -40,8 +48,8 @@ export default function SignInForm({
 		},
 		validators: {
 			onSubmit: z.object({
-				email: z.email("Invalid email address"),
-				password: z.string().min(8, "Password must be at least 8 characters"),
+				email: z.email("Please enter a valid email address"),
+				password: z.string().min(1, "Please enter your password"),
 			}),
 		},
 	});
@@ -51,85 +59,92 @@ export default function SignInForm({
 	}
 
 	return (
-		<div className="mx-auto w-full mt-10 max-w-md p-6">
-			<h1 className="mb-6 text-center text-3xl font-bold">Welcome Back</h1>
-
-			<form
-				onSubmit={(e) => {
-					e.preventDefault();
-					e.stopPropagation();
-					form.handleSubmit();
-				}}
-				className="space-y-4"
-			>
-				<div>
-					<form.Field name="email">
-						{(field) => (
-							<div className="space-y-2">
-								<Label htmlFor={field.name}>Email</Label>
-								<Input
-									id={field.name}
-									name={field.name}
-									type="email"
-									value={field.state.value}
-									onBlur={field.handleBlur}
-									onChange={(e) => field.handleChange(e.target.value)}
-								/>
-								{field.state.meta.errors.map((error) => (
-									<p key={error?.message} className="text-red-500">
-										{error?.message}
-									</p>
-								))}
-							</div>
-						)}
-					</form.Field>
-				</div>
-
-				<div>
-					<form.Field name="password">
-						{(field) => (
-							<div className="space-y-2">
-								<Label htmlFor={field.name}>Password</Label>
-								<Input
-									id={field.name}
-									name={field.name}
-									type="password"
-									value={field.state.value}
-									onBlur={field.handleBlur}
-									onChange={(e) => field.handleChange(e.target.value)}
-								/>
-								{field.state.meta.errors.map((error) => (
-									<p key={error?.message} className="text-red-500">
-										{error?.message}
-									</p>
-								))}
-							</div>
-						)}
-					</form.Field>
-				</div>
-
-				<form.Subscribe>
-					{(state) => (
-						<Button
-							type="submit"
-							className="w-full"
-							disabled={!state.canSubmit || state.isSubmitting}
-						>
-							{state.isSubmitting ? "Submitting..." : "Sign In"}
-						</Button>
-					)}
-				</form.Subscribe>
-			</form>
-
-			<div className="mt-4 text-center">
-				<Button
-					variant="link"
-					onClick={onSwitchToSignUp}
-					className="text-indigo-600 hover:text-indigo-800"
+		<Card className="max-w-md w-full">
+			<CardHeader className="text-center">
+				<CardTitle className="text-xl">Welcome Back</CardTitle>
+				<CardDescription>
+					Sign in to access your Kanbanzin boards
+				</CardDescription>
+			</CardHeader>
+			<CardContent>
+				<form
+					onSubmit={(e) => {
+						e.preventDefault();
+						e.stopPropagation();
+						form.handleSubmit();
+					}}
 				>
-					Need an account? Sign Up
-				</Button>
-			</div>
-		</div>
+					<FieldGroup>
+						<form.Field name="email">
+							{(field) => (
+								<Field>
+									<Label htmlFor={field.name}>Email</Label>
+									<Input
+										id={field.name}
+										name={field.name}
+										type="email"
+										placeholder="user@example.com"
+										value={field.state.value}
+										onBlur={field.handleBlur}
+										onChange={(e) => field.handleChange(e.target.value)}
+									/>
+									{field.state.meta.errors.map((error) => (
+										<p key={error?.message} className="text-sm text-red-500">
+											{error?.message}
+										</p>
+									))}
+								</Field>
+							)}
+						</form.Field>
+
+						<form.Field name="password">
+							{(field) => (
+								<Field>
+									<Label htmlFor={field.name}>Password</Label>
+									<Input
+										id={field.name}
+										name={field.name}
+										type="password"
+										value={field.state.value}
+										onBlur={field.handleBlur}
+										onChange={(e) => field.handleChange(e.target.value)}
+									/>
+									{field.state.meta.errors.map((error) => (
+										<p key={error?.message} className="text-sm text-red-500">
+											{error?.message}
+										</p>
+									))}
+								</Field>
+							)}
+						</form.Field>
+
+						<Field>
+							<form.Subscribe>
+								{(state) => (
+									<Button
+										type="submit"
+										className="w-full"
+										disabled={!state.canSubmit || state.isSubmitting}
+									>
+										{state.isSubmitting ? "Signing In..." : "Sign In"}
+									</Button>
+								)}
+							</form.Subscribe>
+							<FieldDescription className="text-center mt-2">
+								Don't have an account?{" "}
+								<Button
+									variant="link"
+									type="button"
+									onClick={onSwitchToSignUp}
+									className="p-1 h-auto"
+								>
+									Sign Up
+								</Button>
+							</FieldDescription>
+						</Field>
+					</FieldGroup>
+				</form>
+			</CardContent>
+		</Card>
 	);
 }
