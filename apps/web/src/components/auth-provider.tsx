@@ -7,7 +7,9 @@ import { toast } from "sonner";
 
 type AuthContextType = {
 	isGuestLoading: boolean;
+	isGoogleLoading: boolean;
 	handleGuestSignIn: () => Promise<void>;
+	handleGoogleSignIn: () => Promise<void>;
 };
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -15,6 +17,7 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 export function AuthProvider({ children }: { children: ReactNode }) {
 	const router = useRouter();
 	const [isGuestLoading, setIsGuestLoading] = useState(false);
+	const [isGoogleLoading, setIsGoogleLoading] = useState(false);
 
 	const handleGuestSignIn = async () => {
 		await authClient.signIn.anonymous({
@@ -28,9 +31,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 				},
 				onError: (ctx) => {
 					toast.error(ctx.error.message || "Failed to sign in as guest.");
-				},
-				onResponse: () => {
 					setIsGuestLoading(false);
+				},
+			},
+		});
+	};
+
+	const handleGoogleSignIn = async () => {
+		await authClient.signIn.social({
+			provider: "google",
+			fetchOptions: {
+				onRequest: () => {
+					setIsGoogleLoading(true);
+				},
+				onError: (ctx) => {
+					toast.error(ctx.error.message || "Failed to sign in with Google.");
+					setIsGoogleLoading(false);
 				},
 			},
 		});
@@ -38,7 +54,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
 	const value = {
 		isGuestLoading,
+		isGoogleLoading,
 		handleGuestSignIn,
+		handleGoogleSignIn,
 	};
 
 	return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

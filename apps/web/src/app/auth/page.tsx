@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { authClient } from "@/lib/auth-client";
+import { AuthProvider, useAuth } from "@/components/auth-provider";
 import Loader from "@/components/loader";
 import { GalleryVerticalEnd } from "lucide-react";
 import {
@@ -19,10 +20,11 @@ import {
 	AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 
-export default function AuthPage() {
+function AuthContent() {
 	const router = useRouter();
 	const searchParams = useSearchParams();
 
+	const { isGuestLoading, isGoogleLoading } = useAuth();
 	const { data, isPending } = authClient.useSession();
 	const user = data?.user;
 
@@ -57,34 +59,22 @@ export default function AuthPage() {
 		router.push(`/auth?${params.toString()}`);
 	};
 
-	let content;
-
-	if (isPending || (user && !user.isAnonymous)) {
-		content = <Loader />;
-	} else {
-		content = showSignIn ? (
-			<SignInForm onSwitchToSignUp={navigateToSignUp} />
-		) : (
-			<SignUpForm onSwitchToSignIn={navigateToSignIn} />
-		);
+	if (
+		isPending ||
+		isGuestLoading ||
+		isGoogleLoading ||
+		(user && !user.isAnonymous)
+	) {
+		return <Loader />;
 	}
 
 	return (
 		<>
-			<div className="bg-muted flex min-h-svh flex-col items-center justify-center gap-6 p-6 md:p-10">
-				<div className="flex w-full max-w-sm flex-col gap-6">
-					<Link
-						href="/"
-						className="flex items-center gap-2 self-center font-medium"
-					>
-						<div className="bg-primary text-primary-foreground flex size-6 items-center justify-center rounded-md">
-							<GalleryVerticalEnd className="size-4" />
-						</div>
-						Kanbanzin
-					</Link>
-					{content}
-				</div>
-			</div>
+			{showSignIn ? (
+				<SignInForm onSwitchToSignUp={navigateToSignUp} />
+			) : (
+				<SignUpForm onSwitchToSignIn={navigateToSignIn} />
+			)}
 
 			<AlertDialog open={isAlertOpen} onOpenChange={setIsAlertOpen}>
 				<AlertDialogContent>
@@ -104,5 +94,26 @@ export default function AuthPage() {
 				</AlertDialogContent>
 			</AlertDialog>
 		</>
+	);
+}
+
+export default function AuthPage() {
+	return (
+		<AuthProvider>
+			<div className="bg-muted flex min-h-svh flex-col items-center justify-center gap-6 p-6 md:p-10">
+				<div className="flex w-full max-w-sm flex-col gap-6">
+					<Link
+						href="/"
+						className="flex items-center gap-2 self-center font-medium"
+					>
+						<div className="bg-primary text-primary-foreground flex size-6 items-center justify-center rounded-md">
+							<GalleryVerticalEnd className="size-4" />
+						</div>
+						Kanbanzin
+					</Link>
+					<AuthContent />
+				</div>
+			</div>
+		</AuthProvider>
 	);
 }
