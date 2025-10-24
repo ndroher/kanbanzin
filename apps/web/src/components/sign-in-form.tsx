@@ -1,4 +1,5 @@
 import { authClient } from "@/lib/auth-client";
+import { useAuth } from "@/components/auth-provider";
 import { useForm } from "@tanstack/react-form";
 import { toast } from "sonner";
 import z from "zod";
@@ -14,13 +15,19 @@ import {
 	CardHeader,
 	CardTitle,
 } from "@/components/ui/card";
-import { Field, FieldDescription, FieldGroup } from "@/components/ui/field";
+import {
+	Field,
+	FieldDescription,
+	FieldGroup,
+	FieldSeparator,
+} from "@/components/ui/field";
 
 export default function SignInForm({
 	onSwitchToSignUp,
 }: {
 	onSwitchToSignUp: () => void;
 }) {
+	const { handleGuestSignIn, isGuestLoading } = useAuth();
 	const router = useRouter();
 	const { isPending } = authClient.useSession();
 
@@ -130,6 +137,21 @@ export default function SignInForm({
 									</Button>
 								)}
 							</form.Subscribe>
+						</Field>
+
+						<FieldSeparator className="*:data-[slot=field-separator-content]:bg-card">
+							Or
+						</FieldSeparator>
+
+						<Field className="grid gap-2">
+							<Button
+								variant="outline"
+								type="button"
+								onClick={handleGuestSignIn}
+								disabled={isGuestLoading}
+							>
+								{isGuestLoading ? "Signing in..." : "Continue as Guest"}
+							</Button>
 							<FieldDescription className="text-center mt-2">
 								Don't have an account?{" "}
 								<Button

@@ -11,6 +11,7 @@ import { Button } from "./ui/button";
 import { Skeleton } from "./ui/skeleton";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import { UserPlus, UserRoundCog, LogOut } from "lucide-react";
 
 export default function UserMenu() {
 	const router = useRouter();
@@ -36,28 +37,90 @@ export default function UserMenu() {
 	return (
 		<DropdownMenu>
 			<DropdownMenuTrigger asChild>
-				<Button variant="outline">{session.user.name}</Button>
+				{/* //TODO: add Avatar
+				<SidebarMenuButton className="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground">
+					<Avatar className="h-8 w-8 rounded-lg">
+						<AvatarImage src={session.user.avatar} alt={session.user.name} />
+						<AvatarFallback className="rounded-lg">KB</AvatarFallback>
+					</Avatar>
+				</SidebarMenuButton> */}
+				<Button variant="outline">
+					{session.user.isAnonymous ? "Guest" : session.user.name}
+				</Button>
 			</DropdownMenuTrigger>
-			<DropdownMenuContent className="bg-card">
-				<DropdownMenuLabel>My Account</DropdownMenuLabel>
+			<DropdownMenuContent
+				className="w-(--radix-dropdown-menu-trigger-width) min-w-56 rounded-lg"
+				align="end"
+			>
+				{session.user.isAnonymous ? (
+					<>
+						<DropdownMenuLabel className="p-0 font-normal">
+							<div className="flex items-center gap-2 px-1 py-1.5 text-left text-sm">
+								{/* //TODO add Avatar
+								<Avatar className="h-8 w-8 rounded-lg">
+									<AvatarImage
+										src={session.user.avatar}
+										alt={session.user.name}
+									/>
+									<AvatarFallback className="rounded-lg">KB</AvatarFallback>
+								</Avatar> */}
+								<div className="grid flex-1 text-left text-sm leading-tight">
+									<span className="truncate font-medium">Guest Session</span>
+								</div>
+							</div>
+						</DropdownMenuLabel>
+						<DropdownMenuSeparator />
+
+						<DropdownMenuItem asChild className="cursor-pointer">
+							<Link href="/auth?view=signup">
+								<UserPlus />
+								Create Account & Save
+							</Link>
+						</DropdownMenuItem>
+					</>
+				) : (
+					<>
+						<DropdownMenuLabel className="p-0 font-normal">
+							<div className="flex items-center gap-2 px-1 py-1.5 text-left text-sm">
+								{/* //TODO add Avatar
+								<Avatar className="h-8 w-8 rounded-lg">
+									<AvatarImage
+										src={session.user.avatar}
+										alt={session.user.name}
+									/>
+									<AvatarFallback className="rounded-lg">KB</AvatarFallback>
+								</Avatar> */}
+								<div className="grid flex-1 text-left text-sm leading-tight">
+									<span className="truncate font-medium">
+										{session.user.name}
+									</span>
+									<span className="truncate text-xs">{session.user.email}</span>
+								</div>
+							</div>
+						</DropdownMenuLabel>
+						<DropdownMenuSeparator />
+						<DropdownMenuItem className="cursor-pointer">
+							<UserRoundCog />
+							Account Settings
+						</DropdownMenuItem>
+					</>
+				)}
+
 				<DropdownMenuSeparator />
-				<DropdownMenuItem>{session.user.email}</DropdownMenuItem>
-				<DropdownMenuItem asChild>
-					<Button
-						variant="destructive"
-						className="w-full"
-						onClick={() => {
-							authClient.signOut({
-								fetchOptions: {
-									onSuccess: () => {
-										router.push("/");
-									},
+				<DropdownMenuItem
+					className="cursor-pointer"
+					onClick={() => {
+						authClient.signOut({
+							fetchOptions: {
+								onSuccess: () => {
+									router.push("/");
 								},
-							});
-						}}
-					>
-						Sign Out
-					</Button>
+							},
+						});
+					}}
+				>
+					<LogOut />
+					Sign Out
 				</DropdownMenuItem>
 			</DropdownMenuContent>
 		</DropdownMenu>
