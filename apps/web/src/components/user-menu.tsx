@@ -99,9 +99,11 @@ export default function UserMenu() {
 							</div>
 						</DropdownMenuLabel>
 						<DropdownMenuSeparator />
-						<DropdownMenuItem className="cursor-pointer">
-							<UserRoundCog />
-							Account Settings
+						<DropdownMenuItem asChild className="cursor-pointer">
+							<Link href="/settings">
+								<UserRoundCog />
+								Account Settings
+							</Link>
 						</DropdownMenuItem>
 					</>
 				)}
