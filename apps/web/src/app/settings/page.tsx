@@ -4,6 +4,8 @@ import { auth } from "@kanbanzin/auth";
 import { NameSettings } from "./_components/name-settings";
 import { EmailSettings } from "./_components/email-settings";
 import { PasswordSettings } from "./_components/password-settings";
+import { DeleteAccountSettings } from "./_components/delete-account-settings";
+import { Separator } from "@/components/ui/separator";
 
 export default async function SettingsPage() {
 	const session = await auth.api.getSession({
@@ -24,6 +26,8 @@ export default async function SettingsPage() {
 					<NameSettings />
 					<EmailSettings />
 					<PasswordSettings />
+					<Separator className="my-4" />
+					<DeleteAccountSettings />
 				</div>
 			</div>
 		</main>
