@@ -6,19 +6,23 @@ import {
 	DropdownMenuSeparator,
 	DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { authClient } from "@/lib/auth-client";
 import { Button } from "./ui/button";
 import { Skeleton } from "./ui/skeleton";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { UserPlus, UserRoundCog, LogOut } from "lucide-react";
+import { cn } from "@/lib/utils";
+import { getInitials } from "@/lib/utils";
 
 export default function UserMenu() {
 	const router = useRouter();
 	const { data: session, isPending } = authClient.useSession();
+	const user = session?.user;
 
 	if (isPending) {
-		return <Skeleton className="h-9 w-24" />;
+		return <Skeleton className="h-9 w-9" />;
 	}
 
 	if (!session) {
@@ -37,16 +41,23 @@ export default function UserMenu() {
 	return (
 		<DropdownMenu>
 			<DropdownMenuTrigger asChild>
-				{/* //TODO: add Avatar
-				<SidebarMenuButton className="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground">
-					<Avatar className="h-8 w-8 rounded-lg">
-						<AvatarImage src={session.user.avatar} alt={session.user.name} />
-						<AvatarFallback className="rounded-lg">KB</AvatarFallback>
-					</Avatar>
-				</SidebarMenuButton> */}
-				<Button variant="outline">
-					{session.user.isAnonymous ? "Guest" : session.user.name}
-				</Button>
+				<Avatar
+					className={cn(
+						"h-9 w-9 rounded-lg cursor-pointer",
+						"transition-opacity hover:opacity-80",
+						"focus-visible:outline-none focus-visible:ring-2",
+						"focus-visible:ring-ring focus-visible:ring-offset-2",
+					)}
+				>
+					<AvatarImage
+						src={user?.image ?? "/avatars/default-avatar.svg"}
+						alt={user?.name ?? "User Avatar"}
+						key={user?.image}
+					/>
+					<AvatarFallback className="rounded-lg">
+						{getInitials(user?.name)}
+					</AvatarFallback>
+				</Avatar>
 			</DropdownMenuTrigger>
 			<DropdownMenuContent
 				className="w-(--radix-dropdown-menu-trigger-width) min-w-56 rounded-lg"
@@ -56,14 +67,13 @@ export default function UserMenu() {
 					<>
 						<DropdownMenuLabel className="p-0 font-normal">
 							<div className="flex items-center gap-2 px-1 py-1.5 text-left text-sm">
-								{/* //TODO add Avatar
-								<Avatar className="h-8 w-8 rounded-lg">
+								<Avatar className="h-11 w-11 rounded-lg">
 									<AvatarImage
-										src={session.user.avatar}
+										src="/avatars/default-avatar.svg"
 										alt={session.user.name}
 									/>
-									<AvatarFallback className="rounded-lg">KB</AvatarFallback>
-								</Avatar> */}
+									<AvatarFallback className="rounded-lg">G</AvatarFallback>
+								</Avatar>
 								<div className="grid flex-1 text-left text-sm leading-tight">
 									<span className="truncate font-medium">Guest Session</span>
 								</div>
@@ -82,14 +92,16 @@ export default function UserMenu() {
 					<>
 						<DropdownMenuLabel className="p-0 font-normal">
 							<div className="flex items-center gap-2 px-1 py-1.5 text-left text-sm">
-								{/* //TODO add Avatar
-								<Avatar className="h-8 w-8 rounded-lg">
+								<Avatar className="h-11 w-11 rounded-lg">
 									<AvatarImage
-										src={session.user.avatar}
+										src={session.user.image ?? "/avatars/default-avatar.svg"}
 										alt={session.user.name}
+										key={session.user.image}
 									/>
-									<AvatarFallback className="rounded-lg">KB</AvatarFallback>
-								</Avatar> */}
+									<AvatarFallback className="rounded-lg">
+										{getInitials(user?.name)}
+									</AvatarFallback>
+								</Avatar>
 								<div className="grid flex-1 text-left text-sm leading-tight">
 									<span className="truncate font-medium">
 										{session.user.name}

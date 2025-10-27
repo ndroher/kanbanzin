@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { headers } from "next/headers";
 import { auth } from "@kanbanzin/auth";
+import { AvatarSettings } from "./_components/avatar-settings";
 import { NameSettings } from "./_components/name-settings";
 import { EmailSettings } from "./_components/email-settings";
 import { PasswordSettings } from "./_components/password-settings";
@@ -23,6 +24,7 @@ export default async function SettingsPage() {
 					Account Settings
 				</h1>
 				<div className="flex flex-col gap-8">
+					<AvatarSettings />
 					<NameSettings />
 					<EmailSettings />
 					<PasswordSettings />
