@@ -1,7 +1,7 @@
 "use client";
 
-import SignInForm from "@/components/sign-in-form";
-import SignUpForm from "@/components/sign-up-form";
+import SignInForm from "@/app/auth/_components/sign-in-form";
+import SignUpForm from "@/app/auth/_components/sign-up-form";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";

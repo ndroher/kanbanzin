@@ -3,10 +3,10 @@ import { useAuth } from "@/components/auth-provider";
 import { useForm } from "@tanstack/react-form";
 import { toast } from "sonner";
 import z from "zod";
-import Loader from "./loader";
-import { Button } from "./ui/button";
-import { Input } from "./ui/input";
-import { Label } from "./ui/label";
+import Loader from "../../../components/loader";
+import { Button } from "../../../components/ui/button";
+import { Input } from "../../../components/ui/input";
+import { Label } from "../../../components/ui/label";
 import { useRouter } from "next/navigation";
 import {
 	Card,
@@ -112,6 +112,7 @@ export default function SignUpForm({
 										id={field.name}
 										name={field.name}
 										placeholder="Kan B. Ann"
+										autoComplete="true"
 										value={field.state.value}
 										onBlur={field.handleBlur}
 										onChange={(e) => field.handleChange(e.target.value)}
@@ -134,6 +135,7 @@ export default function SignUpForm({
 										name={field.name}
 										type="email"
 										placeholder="user@example.com"
+										autoComplete="true"
 										value={field.state.value}
 										onBlur={field.handleBlur}
 										onChange={(e) => field.handleChange(e.target.value)}
