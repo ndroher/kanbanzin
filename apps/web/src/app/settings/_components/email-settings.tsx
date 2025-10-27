@@ -1,79 +1,51 @@
 "use client";
 
 import { authClient } from "@/lib/auth-client";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import {
-	Card,
-	CardContent,
-	CardDescription,
-	CardHeader,
-	CardTitle,
-} from "@/components/ui/card";
 import { Field, FieldGroup } from "@/components/ui/field";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { TriangleAlert } from "lucide-react";
 
 export function EmailSettings() {
 	const { data, isPending } = authClient.useSession();
 	const user = data?.user;
 
 	if (isPending) {
-		return (
-			<Card>
-				<CardHeader>
-					<CardTitle className="text-xl">Email Address</CardTitle>
-					<CardDescription>Loading...</CardDescription>
-				</CardHeader>
-				<CardContent>
-					<Skeleton className="h-10 w-full" />
-				</CardContent>
-			</Card>
-		);
+		return <Skeleton className="h-10 w-full max-w-md" />;
 	}
 
 	if (!user) {
 		return (
-			<Card>
-				<CardHeader>
-					<CardTitle className="text-xl">Email Address</CardTitle>
-					<CardDescription>Could not load user data</CardDescription>
-				</CardHeader>
-			</Card>
+			<Alert variant="destructive" className="max-w-md">
+				<TriangleAlert />
+				<AlertTitle>Error Loading Account</AlertTitle>
+				<AlertDescription>
+					Could not load user data. Please try refreshing the page.
+				</AlertDescription>
+			</Alert>
 		);
 	}
 
 	return (
-		<Card>
-			<CardHeader>
-				<CardTitle className="text-xl">Email Address</CardTitle>
-				<CardDescription>
-					Your currently associated email address
-				</CardDescription>
-			</CardHeader>
-			<CardContent>
-				<FieldGroup>
-					<Field>
-						<Label htmlFor="current-email">Email</Label>
-						<Input
-							id="current-email"
-							name="current-email"
-							type="email"
-							value={user.email}
-							readOnly
-							disabled
-						/>
-					</Field>
-					<Field>
-						<Button type="button" disabled>
-							Update Email
-						</Button>
-						<p className="text-sm text-muted-foreground">
-							Email changes are not supported at this time
-						</p>
-					</Field>
-				</FieldGroup>
-			</CardContent>
-		</Card>
+		<FieldGroup className="max-w-md">
+			<Field>
+				<Label htmlFor="current-email" className="sr-only">
+					Email
+				</Label>
+				<Input
+					id="current-email"
+					name="current-email"
+					type="email"
+					value={user.email ?? "No email associated"}
+					readOnly
+					disabled
+				/>
+				<p className="text-xs text-muted-foreground">
+					Email changes are not supported at this time
+				</p>
+			</Field>
+		</FieldGroup>
 	);
 }

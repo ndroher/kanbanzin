@@ -8,15 +8,10 @@ import { z } from "zod";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import {
-	Card,
-	CardContent,
-	CardDescription,
-	CardHeader,
-	CardTitle,
-} from "@/components/ui/card";
 import { Field, FieldDescription, FieldGroup } from "@/components/ui/field";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { TriangleAlert, Info } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 type Account = { id: string; providerId: string };
@@ -27,11 +22,12 @@ export function PasswordSettings() {
 	);
 	const [isLoading, setIsLoading] = useState(true);
 	const [errorMessage, setErrorMessage] = useState<string | null>(null);
+	const [isEditing, setIsEditing] = useState(false);
 
-	const { isPending: isSessionPending } = authClient.useSession();
+	const { isPending } = authClient.useSession();
 
 	useEffect(() => {
-		if (isSessionPending) {
+		if (isPending) {
 			setIsLoading(true);
 			return;
 		}
@@ -61,7 +57,7 @@ export function PasswordSettings() {
 		};
 
 		checkAccounts();
-	}, [isSessionPending]);
+	}, [isPending]);
 
 	const form = useForm({
 		defaultValues: {
@@ -82,6 +78,7 @@ export function PasswordSettings() {
 					onSuccess: () => {
 						toast.success("Password updated successfully");
 						form.reset();
+						setIsEditing(false);
 					},
 					onError: (error) => {
 						toast.error(error.error.message || error.error.statusText);
@@ -109,47 +106,78 @@ export function PasswordSettings() {
 
 	const isFormDisabled = !hasPasswordAccount || isLoading;
 
-	let descriptionMessage = "Update your password to keep your account secure";
-	let infoMessage = null;
 	if (isLoading) {
-		descriptionMessage = "Checking account type...";
-	} else if (hasPasswordAccount === false) {
-		descriptionMessage =
-			"Password management is not available for social login accounts";
-		infoMessage =
-			"Password changes should be managed through your social provider";
+		return (
+			<div className="flex gap-2 max-w-md">
+				<Skeleton className="h-10 flex-1" />
+				<Skeleton className="h-10 w-24" />
+			</div>
+		);
+	}
+
+	if (errorMessage) {
+		return (
+			<Alert variant="destructive" className="max-w-md">
+				<TriangleAlert />
+				<AlertTitle>Error Loading Account</AlertTitle>
+				<AlertDescription>
+					Could not load user data. Please try refreshing the page.
+				</AlertDescription>
+			</Alert>
+		);
+	}
+
+	if (hasPasswordAccount === false) {
+		return (
+			<Alert className="max-w-md">
+				<Info />
+				<AlertTitle>Social Login Account</AlertTitle>
+				<AlertDescription>
+					<p>You used a social provider to sign in.</p>
+					<p>Password changes should be managed through your social provider</p>
+				</AlertDescription>
+			</Alert>
+		);
 	}
 
 	return (
-		<Card>
-			<CardHeader>
-				<CardTitle className="text-xl">Change Password</CardTitle>
-				<CardDescription>{descriptionMessage}</CardDescription>
-			</CardHeader>
-			<form
-				onSubmit={(e) => {
-					e.preventDefault();
-					e.stopPropagation();
-					if (hasPasswordAccount) form.handleSubmit();
-				}}
-			>
-				<CardContent>
-					{isLoading ? (
-						<div className="space-y-4">
-							<Skeleton className="h-10 w-full" />
-							<div className="flex gap-4">
-								<Skeleton className="h-10 w-full" />
-								<Skeleton className="h-10 w-full" />
-							</div>
-						</div>
-					) : errorMessage ? (
-						<p className="text-sm text-destructive">{errorMessage}</p>
-					) : (
-						<FieldGroup>
-							<form.Field name="currentPassword">
+		<form
+			onSubmit={(e) => {
+				e.preventDefault();
+				e.stopPropagation();
+				if (hasPasswordAccount) form.handleSubmit();
+			}}
+		>
+			{isEditing ? (
+				<FieldGroup className="max-w-md">
+					<form.Field name="currentPassword">
+						{(field) => (
+							<Field>
+								<Label htmlFor={field.name}>Current Password</Label>
+								<Input
+									id={field.name}
+									name={field.name}
+									type="password"
+									value={field.state.value}
+									onBlur={field.handleBlur}
+									onChange={(e) => field.handleChange(e.target.value)}
+									disabled={isFormDisabled}
+								/>
+								{field.state.meta.errors.map((error) => (
+									<p key={error?.message} className="text-sm text-red-500">
+										{error?.message}
+									</p>
+								))}
+							</Field>
+						)}
+					</form.Field>
+
+					<Field>
+						<div className="grid grid-cols-1 gap-7 md:gap-4 md:grid-cols-2">
+							<form.Field name="newPassword">
 								{(field) => (
-									<Field>
-										<Label htmlFor={field.name}>Current Password</Label>
+									<div className="flex flex-col gap-2">
+										<Label htmlFor={field.name}>New Password</Label>
 										<Input
 											id={field.name}
 											name={field.name}
@@ -159,111 +187,107 @@ export function PasswordSettings() {
 											onChange={(e) => field.handleChange(e.target.value)}
 											disabled={isFormDisabled}
 										/>
-										{field.state.meta.errors.map((error) => (
-											<p key={error?.message} className="text-sm text-red-500">
-												{error?.message}
-											</p>
-										))}
-									</Field>
+									</div>
 								)}
 							</form.Field>
-
-							<Field>
-								<div className="grid md:grid-cols-2 gap-7 md:gap-4">
-									<form.Field name="newPassword">
-										{(field) => (
-											<div className="flex flex-col gap-2">
-												<Label htmlFor={field.name}>New Password</Label>
-												<Input
-													id={field.name}
-													name={field.name}
-													type="password"
-													value={field.state.value}
-													onBlur={field.handleBlur}
-													onChange={(e) => field.handleChange(e.target.value)}
-													disabled={isFormDisabled}
-												/>
-											</div>
+							<form.Field name="confirmPassword">
+								{(field) => (
+									<div className="flex flex-col gap-2">
+										<Label htmlFor={field.name}>Confirm New Password</Label>
+										<Input
+											id={field.name}
+											name={field.name}
+											type="password"
+											value={field.state.value}
+											onBlur={field.handleBlur}
+											onChange={(e) => field.handleChange(e.target.value)}
+											disabled={isFormDisabled}
+										/>
+									</div>
+								)}
+							</form.Field>
+						</div>
+						<form.Subscribe
+							selector={(state) => [
+								state.fieldMeta.newPassword?.errors,
+								state.fieldMeta.confirmPassword?.errors,
+							]}
+						>
+							{([newPasswordErrors, confirmPasswordErrors]) => (
+								<div className="mt-2 flex flex-col gap-1">
+									<FieldDescription
+										className={cn(
+											"!mt-0 text-sm",
+											newPasswordErrors &&
+												newPasswordErrors.length > 0 &&
+												"text-red-500",
 										)}
-									</form.Field>
-									<form.Field name="confirmPassword">
-										{(field) => (
-											<div className="flex flex-col gap-2">
-												<Label htmlFor={field.name}>Confirm New Password</Label>
-												<Input
-													id={field.name}
-													name={field.name}
-													type="password"
-													value={field.state.value}
-													onBlur={field.handleBlur}
-													onChange={(e) => field.handleChange(e.target.value)}
-													disabled={isFormDisabled}
-												/>
-											</div>
-										)}
-									</form.Field>
-								</div>
-								{hasPasswordAccount && (
-									<form.Subscribe
-										selector={(state) => [
-											state.fieldMeta.newPassword?.errors,
-											state.fieldMeta.confirmPassword?.errors,
-										]}
 									>
-										{([newPasswordErrors, confirmPasswordErrors]) => (
-											<>
-												<FieldDescription
-													className={cn(
-														"!mt-0 text-sm",
-														newPasswordErrors &&
-															newPasswordErrors.length > 0 &&
-															"text-red-500",
-													)}
-												>
-													Password must be at least 8 characters
-												</FieldDescription>
+										Password must be at least 8 characters
+									</FieldDescription>
 
-												{confirmPasswordErrors &&
-													confirmPasswordErrors.map((error) => (
-														<p
-															key={error.message}
-															className="text-sm text-red-500"
-														>
-															{error.message}
-														</p>
-													))}
-											</>
-										)}
-									</form.Subscribe>
-								)}
-							</Field>
+									{confirmPasswordErrors &&
+										confirmPasswordErrors.map((error) => (
+											<p key={error.message} className="text-sm text-red-500">
+												{error.message}
+											</p>
+										))}
+								</div>
+							)}
+						</form.Subscribe>
+					</Field>
 
-							<Field>
-								<form.Subscribe
-									selector={(state) => [state.canSubmit, state.isSubmitting]}
+					<div className="flex justify-end gap-2">
+						<Button
+							type="button"
+							variant="ghost"
+							onClick={() => {
+								setIsEditing(false);
+								form.reset();
+							}}
+						>
+							Cancel
+						</Button>
+						<form.Subscribe
+							selector={(state) => [state.canSubmit, state.isSubmitting]}
+						>
+							{([canSubmit, isSubmitting]) => (
+								<Button
+									type="submit"
+									disabled={!canSubmit || isSubmitting || isLoading}
+									className="min-w-[10ch]"
 								>
-									{([canSubmit, isSubmitting]) => (
-										<Button
-											type="submit"
-											disabled={
-												!canSubmit ||
-												isSubmitting ||
-												isLoading ||
-												isFormDisabled
-											}
-										>
-											{isSubmitting ? "Saving..." : "Update Password"}
-										</Button>
-									)}
-								</form.Subscribe>
-								{isFormDisabled && infoMessage && (
-									<p className="text-sm text-muted-foreground">{infoMessage}</p>
-								)}
-							</Field>
-						</FieldGroup>
-					)}
-				</CardContent>
-			</form>
-		</Card>
+									{isSubmitting ? "Saving..." : "Save"}
+								</Button>
+							)}
+						</form.Subscribe>
+					</div>
+				</FieldGroup>
+			) : (
+				<FieldGroup className="max-w-md">
+					<div className="flex w-full items-start gap-2">
+						<Input
+							value="••••••••••••"
+							type="password"
+							name="preview-password"
+							disabled
+							readOnly
+						/>
+						<Button
+							type="button"
+							variant="outline"
+							onClick={() => {
+								form.reset();
+								setIsEditing(true);
+							}}
+							disabled={isFormDisabled}
+							className="min-w-[10ch]"
+						>
+							Update
+						</Button>
+					</div>
+				</FieldGroup>
+			)}
+		</form>
 	);
 }

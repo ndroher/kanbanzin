@@ -8,13 +8,6 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
-	Card,
-	CardDescription,
-	CardFooter,
-	CardHeader,
-	CardTitle,
-} from "@/components/ui/card";
-import {
 	AlertDialog,
 	AlertDialogAction,
 	AlertDialogCancel,
@@ -86,29 +79,20 @@ export function DeleteAccountSettings() {
 
 	return (
 		<AlertDialog open={isAlertOpen} onOpenChange={handleOpenChange}>
-			<Card>
-				<CardHeader>
-					<CardTitle className="text-xl">Delete Account</CardTitle>
-					<CardDescription>
-						Permanently delete your account and all associated data
-					</CardDescription>
-				</CardHeader>
-				<CardFooter className="flex flex-col sm:flex-row gap-4 sm:gap-0 justify-between items-center border-t">
-					<p className="text-sm text-destructive">
-						This action cannot be undone!
-					</p>
-					<AlertDialogTrigger asChild>
-						<Button variant="destructive">Delete My Account</Button>
-					</AlertDialogTrigger>
-				</CardFooter>
-			</Card>
-
+			<div className="flex flex-col sm:flex-row gap-4 sm:gap-0 justify-between items-center w-fit my-0 mx-auto md:mr-0 sm:ml-0 sm:w-full max-w-md rounded-lg border border-destructive p-4">
+				<p className="text-sm text-destructive">
+					This action cannot be undone!
+				</p>
+				<AlertDialogTrigger asChild>
+					<Button variant="destructive">Delete My Account</Button>
+				</AlertDialogTrigger>
+			</div>
 			<AlertDialogContent>
 				<AlertDialogHeader>
 					<AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
 					<AlertDialogDescription>
 						This action cannot be undone. This will permanently delete your
-						Kanbanzin account. To confirm, please enter your current password
+						account. To confirm, please enter your current password
 					</AlertDialogDescription>
 				</AlertDialogHeader>
 				<div className="flex flex-col gap-3 my-2">

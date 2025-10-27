@@ -8,15 +8,10 @@ import { z } from "zod";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import {
-	Card,
-	CardContent,
-	CardDescription,
-	CardHeader,
-	CardTitle,
-} from "@/components/ui/card";
 import { Field, FieldGroup } from "@/components/ui/field";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { TriangleAlert } from "lucide-react";
 import { sanitizeName, nameRegex } from "@/lib/utils";
 
 export function NameSettings() {
@@ -78,89 +73,81 @@ export function NameSettings() {
 
 	if (isPending) {
 		return (
-			<Card>
-				<CardHeader>
-					<CardTitle className="text-xl">Display Name</CardTitle>
-					<CardDescription>Loading...</CardDescription>
-				</CardHeader>
-				<CardContent>
-					<Skeleton className="h-10 w-full" />
-				</CardContent>
-			</Card>
+			<div className="flex gap-2 max-w-md">
+				<Skeleton className="h-10 flex-1" />
+				<Skeleton className="h-10 w-24" />
+			</div>
 		);
 	}
 
 	if (!user) {
 		return (
-			<Card>
-				<CardHeader>
-					<CardTitle className="text-xl">Display Name</CardTitle>
-					<CardDescription>Could not load user data</CardDescription>
-				</CardHeader>
-			</Card>
+			<Alert variant="destructive" className="max-w-md">
+				<TriangleAlert />
+				<AlertTitle>Error Loading Account</AlertTitle>
+				<AlertDescription>
+					Could not load user data. Please try refreshing the page.
+				</AlertDescription>
+			</Alert>
 		);
 	}
 
 	return (
-		<Card>
-			<CardHeader>
-				<CardTitle className="text-xl">Display Name</CardTitle>
-				<CardDescription>
-					Update your display name as it appears on Kanbanzin
-				</CardDescription>
-			</CardHeader>
-			<form
-				onSubmit={(e) => {
-					e.preventDefault();
-					e.stopPropagation();
-					form.handleSubmit();
-				}}
-			>
-				<CardContent>
-					<FieldGroup>
-						<form.Field name="name">
-							{(field) => (
-								<Field>
-									<Label htmlFor={field.name}>Name</Label>
-									<Input
-										id={field.name}
-										name={field.name}
-										value={field.state.value}
-										onBlur={field.handleBlur}
-										onChange={(e) => field.handleChange(e.target.value)}
-									/>
-									{field.state.meta.errors.map((error) => (
-										<p key={error?.message} className="text-sm text-red-500">
-											{error?.message}
-										</p>
-									))}
-								</Field>
-							)}
-						</form.Field>
-
+		<form
+			onSubmit={(e) => {
+				e.preventDefault();
+				e.stopPropagation();
+				form.handleSubmit();
+			}}
+		>
+			<FieldGroup className="max-w-md">
+				<form.Field name="name">
+					{(field) => (
 						<Field>
-							<form.Subscribe
-								selector={(state) => [
-									state.canSubmit,
-									state.isSubmitting,
-									state.isDirty,
-								]}
-							>
-								{([canSubmit, isSubmitting, isDirty]) => (
-									<Button
-										type="submit"
-										disabled={!canSubmit || !isDirty || isAwaitingSessionUpdate}
-									>
-										{isSubmitting || isAwaitingSessionUpdate
-											? "Saving..."
-											: "Update Name"}
-									</Button>
-								)}
-							</form.Subscribe>
+							<Label htmlFor={field.name} className="sr-only">
+								Name
+							</Label>
+							<div className="flex w-full items-start gap-2">
+								<Input
+									id={field.name}
+									name={field.name}
+									value={field.state.value}
+									onBlur={field.handleBlur}
+									onChange={(e) => field.handleChange(e.target.value)}
+									className="flex-1"
+									autoComplete="true"
+								/>
+								<form.Subscribe
+									selector={(state) => [
+										state.canSubmit,
+										state.isSubmitting,
+										state.isDirty,
+									]}
+								>
+									{([canSubmit, isSubmitting, isDirty]) => (
+										<Button
+											type="submit"
+											disabled={
+												!canSubmit || !isDirty || isAwaitingSessionUpdate
+											}
+											className="min-w-[10ch]"
+										>
+											{isSubmitting || isAwaitingSessionUpdate
+												? "Saving..."
+												: "Save"}
+										</Button>
+									)}
+								</form.Subscribe>
+							</div>
+							{field.state.meta.errors.map((error) => (
+								<p key={error?.message} className="text-sm text-red-500 mt-1">
+									{error?.message}
+								</p>
+							))}
 						</Field>
-					</FieldGroup>
-				</CardContent>
-			</form>
-		</Card>
+					)}
+				</form.Field>
+			</FieldGroup>
+		</form>
 	);
 }

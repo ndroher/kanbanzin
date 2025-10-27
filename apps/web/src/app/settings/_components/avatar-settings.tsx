@@ -7,17 +7,20 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { trpc } from "@/utils/trpc";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import {
-	Card,
-	CardContent,
-	CardDescription,
-	CardHeader,
-	CardTitle,
-} from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Skeleton } from "@/components/ui/skeleton";
-import { type Crop } from "react-image-crop";
+import {
+	Dialog,
+	DialogContent,
+	DialogDescription,
+	DialogFooter,
+	DialogHeader,
+	DialogTitle,
+} from "@/components/ui/dialog";
 import imageCompression from "browser-image-compression";
+import ReactCrop, { type Crop } from "react-image-crop";
+import "react-image-crop/dist/ReactCrop.css";
 import {
 	ALLOWED_MIME_TYPES,
 	AVATAR_COMPRESSION_OPTIONS,
@@ -28,8 +31,7 @@ import {
 	getCroppedImgBlob,
 	getInitials,
 } from "@/lib/utils";
-import { AvatarCropDialog } from "./avatar-crop-dialog";
-import { Upload } from "lucide-react";
+import { TriangleAlert, Upload } from "lucide-react";
 
 export function AvatarSettings() {
 	const queryClient = useQueryClient();
@@ -45,13 +47,12 @@ export function AvatarSettings() {
 	const [completedCrop, setCompletedCrop] = useState<Crop>();
 	const [displayUrl, setDisplayUrl] = useState("");
 
-	const { data: sessionData, isPending: isSessionPending } =
-		authClient.useSession();
-	const currentUser = sessionData?.user;
+	const { data, isPending } = authClient.useSession();
+	const user = data?.user;
 
 	useEffect(() => {
-		setDisplayUrl(currentUser?.image ?? "/avatars/default-avatar.svg");
-	}, [currentUser?.image]);
+		setDisplayUrl(user?.image ?? "/avatars/default-avatar.svg");
+	}, [user?.image]);
 
 	const uploadAvatarMutation = useMutation(
 		trpc.user.uploadAvatar.mutationOptions({
@@ -64,7 +65,7 @@ export function AvatarSettings() {
 				});
 
 				authClient.updateUser(
-					{ name: currentUser?.name },
+					{ name: user?.name },
 					{
 						onSuccess: () => {
 							console.log("Avatar session re-fetch successful");
@@ -132,7 +133,6 @@ export function AvatarSettings() {
 	const handleConfirmAndUpload = async () => {
 		if (completedCrop?.width && completedCrop?.height && imgRef.current) {
 			setIsProcessing(true);
-			toast.info("Cropping and optimizing image...");
 			const originalType = imgSrc.substring(
 				"data:".length,
 				imgSrc.indexOf(";base64"),
@@ -151,7 +151,6 @@ export function AvatarSettings() {
 						}),
 						AVATAR_COMPRESSION_OPTIONS,
 					);
-					toast.info("Uploading avatar...");
 					const fileBase64 = await blobToBase64(compressedBlob);
 					if (typeof fileBase64 !== "string") {
 						throw new Error("Could not convert image to base64");
@@ -175,93 +174,123 @@ export function AvatarSettings() {
 		}
 	};
 
-	if (isSessionPending) {
+	if (isPending) {
 		return (
-			<Card>
-				<CardHeader>
-					<CardTitle className="text-xl">Profile Picture</CardTitle>
-					<CardDescription>Loading...</CardDescription>
-				</CardHeader>
-				<CardContent className="flex items-center gap-4">
-					<Skeleton className="h-24 w-24 rounded-lg" />
-					<Skeleton className="h-10 w-42" />
-				</CardContent>
-			</Card>
+			<div className="flex items-center gap-4">
+				<Skeleton className="h-24 w-24 rounded-lg" />
+				<Skeleton className="h-10 w-48" />
+			</div>
 		);
 	}
 
-	if (!currentUser) {
+	if (!user) {
 		return (
-			<Card>
-				<CardHeader>
-					<CardTitle className="text-xl">Profile Picture</CardTitle>
-					<CardDescription>Could not load user data</CardDescription>
-				</CardHeader>
-			</Card>
+			<Alert variant="destructive" className="max-w-md">
+				<TriangleAlert />
+				<AlertTitle>Error Loading Account</AlertTitle>
+				<AlertDescription>
+					Could not load user data. Please try refreshing the page.
+				</AlertDescription>
+			</Alert>
 		);
 	}
 
 	return (
 		<>
-			<Card>
-				<CardHeader>
-					<CardTitle className="text-xl">Profile Picture</CardTitle>
-					<CardDescription>Update your avatar</CardDescription>
-				</CardHeader>
-				<CardContent className="flex flex-col items-start gap-4 sm:flex-row sm:items-center">
-					<Avatar className="h-24 w-24 rounded-lg shrink-0">
-						<AvatarImage
-							src={displayUrl}
-							alt={currentUser.name ?? "User Avatar"}
-							key={displayUrl}
-						/>
-						<AvatarFallback className="rounded-lg text-xl">
-							{getInitials(currentUser.name)}
-						</AvatarFallback>
-					</Avatar>
-					<input
-						type="file"
-						ref={fileInputRef}
-						id="avatar-upload-input"
-						className="hidden"
-						accept={ALLOWED_MIME_TYPES.join(",")}
-						onChange={handleFileSelect}
-						disabled={isProcessing}
+			<div className="flex flex-row items-center gap-4">
+				<Avatar className="h-24 w-24 rounded-lg shrink-0">
+					<AvatarImage
+						src={displayUrl}
+						alt={user.name ?? "User Avatar"}
+						key={displayUrl}
 					/>
-					<div className="flex flex-col gap-2">
+					<AvatarFallback className="rounded-lg text-xl">
+						{getInitials(user.name)}
+					</AvatarFallback>
+				</Avatar>
+				<input
+					type="file"
+					ref={fileInputRef}
+					id="avatar-upload-input"
+					className="hidden"
+					accept={ALLOWED_MIME_TYPES.join(",")}
+					onChange={handleFileSelect}
+					disabled={isProcessing}
+				/>
+				<div className="flex flex-col gap-2">
+					<Button
+						variant="outline"
+						onClick={triggerFileInput}
+						disabled={isProcessing}
+					>
+						<Upload className="mr-2 h-4 w-4" />
+						Upload Image
+					</Button>
+					<p className="text-sm text-muted-foreground">
+						JPEG, PNG, or WEBP (Max 2MB)
+					</p>
+				</div>
+			</div>
+
+			<Dialog
+				open={isCroppingDialogOpen}
+				onOpenChange={(open) => {
+					if (!isProcessing) setIsCroppingDialogOpen(open);
+				}}
+			>
+				<DialogContent className="sm:max-w-[625px]">
+					<DialogHeader>
+						<DialogTitle>Adjust your profile picture</DialogTitle>
+						<DialogDescription>
+							Move and scale the selection to frame your new avatar
+						</DialogDescription>
+					</DialogHeader>
+					{imgSrc && (
+						<div className="flex justify-center items-center my-4">
+							<ReactCrop
+								crop={crop}
+								onChange={(_, percentCrop) => setCrop(percentCrop)}
+								onComplete={(c) => setCompletedCrop(c)}
+								aspect={aspect}
+								minWidth={64}
+								minHeight={64}
+								ruleOfThirds
+							>
+								<img
+									ref={imgRef}
+									alt="Crop preview"
+									src={imgSrc}
+									style={{ maxHeight: "60vh", objectFit: "contain" }}
+									onLoad={onImageLoad}
+								/>
+							</ReactCrop>
+						</div>
+					)}
+					<DialogFooter>
 						<Button
+							type="button"
 							variant="outline"
-							onClick={triggerFileInput}
+							onClick={() => {
+								setIsCroppingDialogOpen(false);
+								resetUploadState();
+							}}
 							disabled={isProcessing}
 						>
-							<Upload className="mr-2 h-4 w-4" />
-							Choose Image
+							Cancel
 						</Button>
-						<p className="text-sm text-muted-foreground">
-							JPEG, PNG, or WEBP (Max 2MB)
-						</p>
-					</div>
-				</CardContent>
-			</Card>
-
-			<AvatarCropDialog
-				isOpen={isCroppingDialogOpen}
-				onOpenChange={setIsCroppingDialogOpen}
-				isProcessing={isProcessing}
-				imgSrc={imgSrc}
-				crop={crop}
-				onCropChange={(_, percentCrop) => setCrop(percentCrop)}
-				onCropComplete={(c) => setCompletedCrop(c)}
-				aspect={aspect}
-				imgRef={imgRef}
-				onImageLoad={onImageLoad}
-				onCancel={() => {
-					setIsCroppingDialogOpen(false);
-					resetUploadState();
-				}}
-				onConfirm={handleConfirmAndUpload}
-				isConfirmDisabled={!completedCrop?.width || !completedCrop?.height}
-			/>
+						<Button
+							type="button"
+							onClick={handleConfirmAndUpload}
+							disabled={
+								isProcessing || !completedCrop?.width || !completedCrop?.height
+							}
+							className="min-w-[10ch]"
+						>
+							{isProcessing ? "Saving..." : "Save"}
+						</Button>
+					</DialogFooter>
+				</DialogContent>
+			</Dialog>
 		</>
 	);
 }
