@@ -2,12 +2,19 @@
 import Link from "next/link";
 import { ModeToggle } from "./mode-toggle";
 import UserMenu from "./user-menu";
+import { usePathname } from "next/navigation";
 
 export default function Header() {
+	const pathname = usePathname();
+
 	const links = [
 		{ to: "/", label: "Home" },
 		{ to: "/dashboard", label: "Dashboard" },
 	] as const;
+
+	if (pathname.startsWith("/auth")) {
+		return null;
+	}
 
 	return (
 		<div>
