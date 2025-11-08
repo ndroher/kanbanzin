@@ -1,21 +1,36 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import {
+	Inter,
+	Merriweather,
+	JetBrains_Mono,
+	Geologica,
+} from "next/font/google";
 import "../index.css";
 import Providers from "@/components/providers";
 import Header from "@/components/header";
 
-const geistSans = Geist({
-	variable: "--font-geist-sans",
+const fontSans = Inter({
+	variable: "--font-sans",
 	subsets: ["latin"],
 });
 
-const geistMono = Geist_Mono({
-	variable: "--font-geist-mono",
+const fontSerif = Merriweather({
+	variable: "--font-serif",
 	subsets: ["latin"],
+});
+
+const fontMono = JetBrains_Mono({
+	variable: "--font-mono",
+	subsets: ["latin"],
+});
+
+const fontGeologica = Geologica({
+	variable: "--font-geologica",
+	weight: ["400"],
 });
 
 export const metadata: Metadata = {
-	title: "kanbanzin",
+	title: "Kanbanzin",
 	description: "kanbanzin",
 };
 
@@ -27,7 +42,7 @@ export default function RootLayout({
 	return (
 		<html lang="en" suppressHydrationWarning>
 			<body
-				className={`${geistSans.variable} ${geistMono.variable} antialiased`}
+				className={`${fontSans.variable} ${fontSerif.variable} ${fontMono.variable} ${fontGeologica.variable} antialiased`}
 			>
 				<Providers>
 					<div className="grid grid-rows-[auto_1fr] h-svh">

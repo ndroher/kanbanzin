@@ -51,7 +51,7 @@ export function AvatarSettings() {
 	const user = data?.user;
 
 	useEffect(() => {
-		setDisplayUrl(user?.image ?? "/avatars/default-avatar.svg");
+		setDisplayUrl(user?.image ?? "/avatars/default-avatar.jpg");
 	}, [user?.image]);
 
 	const uploadAvatarMutation = useMutation(

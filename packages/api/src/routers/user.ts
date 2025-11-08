@@ -51,7 +51,7 @@ export const userRouter = router({
 					if (
 						currentImageUrl &&
 						currentImageUrl.includes(BLOB_URL_HOST) &&
-						!currentImageUrl.endsWith("/default-avatar.svg")
+						!currentImageUrl.endsWith("/default-avatar.jpg")
 					) {
 						await del(currentImageUrl);
 					}
