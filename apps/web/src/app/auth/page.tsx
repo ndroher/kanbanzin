@@ -8,7 +8,6 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { authClient } from "@/lib/auth-client";
 import { AuthProvider, useAuth } from "@/components/auth-provider";
 import Loader from "@/components/loader";
-import { GalleryVerticalEnd } from "lucide-react";
 import {
 	AlertDialog,
 	AlertDialogAction,
@@ -19,6 +18,7 @@ import {
 	AlertDialogHeader,
 	AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import Image from "next/image";
 
 function AuthContent() {
 	const router = useRouter();
@@ -100,16 +100,20 @@ function AuthContent() {
 export default function AuthPage() {
 	return (
 		<AuthProvider>
-			<div className="bg-muted flex min-h-svh flex-col items-center justify-center gap-6 p-6 md:p-10">
+			<div className="bg-muted dark:bg-background flex min-h-svh flex-col items-center justify-center gap-6 p-6 md:p-10">
 				<div className="flex w-full max-w-sm flex-col gap-6">
 					<Link
 						href="/"
 						className="flex items-center gap-2 self-center font-medium"
 					>
-						<div className="bg-primary text-primary-foreground flex size-6 items-center justify-center rounded-md">
-							<GalleryVerticalEnd className="size-4" />
-						</div>
-						Kanbanzin
+						<Image
+							src="/logo.png"
+							alt="Kanbanzin Logo"
+							width={32}
+							height={32}
+							className="size-8"
+						/>
+						<span className="font-geologica text-xl">Kanbanzin</span>
 					</Link>
 					<AuthContent />
 				</div>

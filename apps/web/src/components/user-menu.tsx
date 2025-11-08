@@ -50,7 +50,7 @@ export default function UserMenu() {
 					)}
 				>
 					<AvatarImage
-						src={user?.image ?? "/avatars/default-avatar.svg"}
+						src={user?.image ?? "/avatars/default-avatar.jpg"}
 						alt={user?.name ?? "User Avatar"}
 						key={user?.image}
 					/>
@@ -60,7 +60,7 @@ export default function UserMenu() {
 				</Avatar>
 			</DropdownMenuTrigger>
 			<DropdownMenuContent
-				className="w-(--radix-dropdown-menu-trigger-width) min-w-56 rounded-lg"
+				className="w-(--radix-dropdown-menu-trigger-width) min-w-56 rounded-lg bg-background"
 				align="end"
 			>
 				{session.user.isAnonymous ? (
@@ -69,7 +69,7 @@ export default function UserMenu() {
 							<div className="flex items-center gap-2 px-1 py-1.5 text-left text-sm">
 								<Avatar className="h-11 w-11 rounded-lg">
 									<AvatarImage
-										src="/avatars/default-avatar.svg"
+										src="/avatars/default-avatar.jpg"
 										alt={session.user.name}
 									/>
 									<AvatarFallback className="rounded-lg">G</AvatarFallback>
@@ -94,7 +94,7 @@ export default function UserMenu() {
 							<div className="flex items-center gap-2 px-1 py-1.5 text-left text-sm">
 								<Avatar className="h-11 w-11 rounded-lg">
 									<AvatarImage
-										src={session.user.image ?? "/avatars/default-avatar.svg"}
+										src={session.user.image ?? "/avatars/default-avatar.jpg"}
 										alt={session.user.name}
 										key={session.user.image}
 									/>
@@ -106,7 +106,9 @@ export default function UserMenu() {
 									<span className="truncate font-medium">
 										{session.user.name}
 									</span>
-									<span className="truncate text-xs">{session.user.email}</span>
+									<span className="truncate text-xs text-muted-foreground">
+										{session.user.email}
+									</span>
 								</div>
 							</div>
 						</DropdownMenuLabel>

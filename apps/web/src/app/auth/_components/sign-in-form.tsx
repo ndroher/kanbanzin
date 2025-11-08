@@ -98,6 +98,7 @@ export default function SignInForm({
 										type="email"
 										placeholder="user@example.com"
 										autoComplete="true"
+										spellCheck="false"
 										value={field.state.value}
 										onBlur={field.handleBlur}
 										onChange={(e) => field.handleChange(e.target.value)}
@@ -167,7 +168,7 @@ export default function SignInForm({
 												fill="currentColor"
 											/>
 										</svg>
-										Continue with Google
+										<span className="w-[22ch]">Continue with Google</span>
 									</>
 								)}
 							</Button>
@@ -178,7 +179,9 @@ export default function SignInForm({
 								disabled={isGuestLoading}
 							>
 								<UserRound />
-								{isGuestLoading ? "Signing in..." : "Continue as Guest"}
+								<span className="w-[22ch]">
+									{isGuestLoading ? "Signing in..." : "Continue as Guest"}
+								</span>
 							</Button>
 							<FieldDescription className="text-center mt-2">
 								Don't have an account?{" "}
